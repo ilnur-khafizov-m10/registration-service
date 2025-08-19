@@ -15,7 +15,7 @@ import java.util.Map;
 
 @Table("registration_process")
 @With
-public record RegistrationProcessEntity(
+public record AggregateRegistrationProcessEntity(
         @Id
         @Column("process_id")
         String processId,
@@ -47,10 +47,10 @@ public record RegistrationProcessEntity(
     private static final TypeReference<Map<String, Object>> MAP_TYPE_REF = new TypeReference<>() {};
 
     // Фабричный метод для создания нового процесса
-    public static RegistrationProcessEntity createNew(String processId, String businessId,
-                                                      String userId, String processVersion) {
+    public static AggregateRegistrationProcessEntity createNew(String processId, String businessId,
+                                                               String userId, String processVersion) {
         LocalDateTime now = LocalDateTime.now();
-        return new RegistrationProcessEntity(
+        return new AggregateRegistrationProcessEntity(
                 processId,
                 businessId,
                 userId,
@@ -63,36 +63,36 @@ public record RegistrationProcessEntity(
     }
 
     // Fluent API методы используя Lombok @With
-    public RegistrationProcessEntity updateState(RegistrationState newState) {
+    public AggregateRegistrationProcessEntity updateState(RegistrationState newState) {
         return withCurrentState(newState).touchUpdatedAt();
     }
 
-    public RegistrationProcessEntity updateVariables(Map<String, Object> variables) {
+    public AggregateRegistrationProcessEntity updateVariables(Map<String, Object> variables) {
         return withVariablesJson(serializeVariables(variables)).touchUpdatedAt();
     }
 
-    public RegistrationProcessEntity updateStateAndVariables(RegistrationState newState,
-                                                             Map<String, Object> variables) {
+    public AggregateRegistrationProcessEntity updateStateAndVariables(RegistrationState newState,
+                                                                      Map<String, Object> variables) {
         return withCurrentState(newState)
                 .withVariablesJson(serializeVariables(variables))
                 .touchUpdatedAt();
     }
 
     // Цепочка методов для сложных обновлений
-    public RegistrationProcessEntity addVariable(String key, Object value) {
+    public AggregateRegistrationProcessEntity addVariable(String key, Object value) {
         Map<String, Object> currentVars = getVariables();
         currentVars.put(key, value);
         return updateVariables(currentVars);
     }
 
-    public RegistrationProcessEntity removeVariable(String key) {
+    public AggregateRegistrationProcessEntity removeVariable(String key) {
         Map<String, Object> currentVars = getVariables();
         currentVars.remove(key);
         return updateVariables(currentVars);
     }
 
     // Приватные helper методы
-    private RegistrationProcessEntity touchUpdatedAt() {
+    private AggregateRegistrationProcessEntity touchUpdatedAt() {
         return withUpdatedAt(LocalDateTime.now());
     }
 

@@ -1,6 +1,6 @@
 package com.b10.registration_service.core.fsm;
 
-import com.b10.registration_service.core.entity.RegistrationProcessEntity;
+import com.b10.registration_service.core.entity.AggregateRegistrationProcessEntity;
 import com.b10.registration_service.core.fsm.state.RegistrationContext;
 import org.springframework.stereotype.Component;
 
@@ -10,7 +10,7 @@ public class RegistrationProcessConverter {
     /**
      * Конвертирует Entity в Context
      */
-    public RegistrationContext toContext(RegistrationProcessEntity entity) {
+    public RegistrationContext toContext(AggregateRegistrationProcessEntity entity) {
         RegistrationContext context = new RegistrationContext(
                 entity.processId(),
                 entity.businessId(),
@@ -29,8 +29,8 @@ public class RegistrationProcessConverter {
     /**
      * Конвертирует Context в Entity
      */
-    public RegistrationProcessEntity toEntity(RegistrationContext context) {
-        return new RegistrationProcessEntity(
+    public AggregateRegistrationProcessEntity toEntity(RegistrationContext context) {
+        return new AggregateRegistrationProcessEntity(
                 context.getProcessId(),
                 context.getBusinessId(),
                 context.getUserId(),
@@ -46,8 +46,8 @@ public class RegistrationProcessConverter {
      * Создает обновленную Entity из Context
      * (records immutable, поэтому возвращаем новый объект)
      */
-    public RegistrationProcessEntity updateFromContext(
-            RegistrationProcessEntity entity,
+    public AggregateRegistrationProcessEntity updateFromContext(
+            AggregateRegistrationProcessEntity entity,
             RegistrationContext context
     ) {
         return entity.updateStateAndVariables(context.getCurrentState(), context.getVariables());

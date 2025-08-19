@@ -1,6 +1,6 @@
 package com.b10.registration_service.core.fsm;
 
-import com.b10.registration_service.core.entity.RegistrationProcessEntity;
+import com.b10.registration_service.core.entity.AggregateRegistrationProcessEntity;
 import com.b10.registration_service.core.fsm.state.RegistrationContext;
 import com.b10.registration_service.core.fsm.state.RegistrationEvent;
 import com.b10.registration_service.core.fsm.state.RegistrationState;
@@ -31,7 +31,7 @@ public class RegistrationProcessService {
         String processId = generateProcessId(businessId, userId);
 
         // Создаем новую Entity
-        RegistrationProcessEntity entity = RegistrationProcessEntity.createNew(
+        AggregateRegistrationProcessEntity entity = AggregateRegistrationProcessEntity.createNew(
                 processId, businessId, userId, processVersion
         );
 
@@ -46,7 +46,7 @@ public class RegistrationProcessService {
      */
     public RegistrationState sendEvent(String processId, RegistrationEvent event) {
         // Загружаем процесс из БД
-        RegistrationProcessEntity entity = repository.findById(processId)
+        AggregateRegistrationProcessEntity entity = repository.findById(processId)
                 .orElseThrow(() -> new IllegalArgumentException("Process not found: " + processId));
 
         RegistrationContext context = converter.toContext(entity);
@@ -56,7 +56,7 @@ public class RegistrationProcessService {
         stateMachine.processEvent(context, event);
 
         // Создаем обновленную Entity из Context
-        RegistrationProcessEntity updatedEntity = converter.updateFromContext(entity, context);
+        AggregateRegistrationProcessEntity updatedEntity = converter.updateFromContext(entity, context);
 
         // Сохраняем обновленную Entity
         repository.save(updatedEntity);
@@ -68,7 +68,7 @@ public class RegistrationProcessService {
      * Отправляет событие с дополнительными данными
      */
     public RegistrationState sendEvent(String processId, RegistrationEvent event, Map<String, Object> eventData) {
-        RegistrationProcessEntity entity = repository.findById(processId)
+        AggregateRegistrationProcessEntity entity = repository.findById(processId)
                 .orElseThrow(() -> new IllegalArgumentException("Process not found: " + processId));
 
         RegistrationContext context = converter.toContext(entity);
@@ -82,7 +82,7 @@ public class RegistrationProcessService {
         stateMachine.processEvent(context, event);
 
         // Создаем и сохраняем обновленную Entity
-        RegistrationProcessEntity updatedEntity = converter.updateFromContext(entity, context);
+        AggregateRegistrationProcessEntity updatedEntity = converter.updateFromContext(entity, context);
         repository.save(updatedEntity);
 
         return context.getCurrentState();
@@ -94,7 +94,7 @@ public class RegistrationProcessService {
     @Transactional(readOnly = true)
     public RegistrationState getCurrentState(String processId) {
         return repository.findById(processId)
-                .map(RegistrationProcessEntity::currentState)
+                .map(AggregateRegistrationProcessEntity::currentState)
                 .orElseThrow(() -> new IllegalArgumentException("Process not found: " + processId));
     }
 
@@ -103,7 +103,7 @@ public class RegistrationProcessService {
      */
     @Transactional(readOnly = true)
     public RegistrationContext getProcessContext(String processId) {
-        RegistrationProcessEntity entity = repository.findById(processId)
+        AggregateRegistrationProcessEntity entity = repository.findById(processId)
                 .orElseThrow(() -> new IllegalArgumentException("Process not found: " + processId));
 
         return converter.toContext(entity);
@@ -115,7 +115,7 @@ public class RegistrationProcessService {
     @Transactional(readOnly = true)
     public boolean canSendEvent(String processId, RegistrationEvent event) {
         try {
-            RegistrationProcessEntity entity = repository.findById(processId)
+            AggregateRegistrationProcessEntity entity = repository.findById(processId)
                     .orElse(null);
 
             if (entity == null) {
